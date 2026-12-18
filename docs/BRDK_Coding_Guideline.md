@@ -79,20 +79,32 @@ Equipment modules are implemented as function blocks of type `EquipmentModule` f
 **Figure 2:** EquipmentModule interface (detailed)
 
 ```mermaid
-classDiagram
-  class EquipmentModule {
-    -- Input --
-    +Setup : EMSetupType
-    +Interface : EMInterfaceType
-    +SetModeID : DINT
-    +StateInfo : STRING[255]
-    +Command : EMCommandType
-    +SubState : DINT
-    -- Output --
-    +StateCurrent : EMPackMLStateEnum
-    +ModeID : EMPackMLModeEnum
-    +Info : EMInfoType
-  }
+%%{init: {"flowchart": {"nodeSpacing": 10, "padding": 4}}}%%
+flowchart LR
+  in1["#nbsp;#nbsp;#nbsp;#nbsp;EMSetupType"] --- p1
+  in2["EMInterfaceType"] --- p2
+  in3["#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;DINT"] --- p3
+  in4["#nbsp;#nbsp;#nbsp;#nbsp;STRING[255]"] --- p4
+  in5["#nbsp;#nbsp;EMCommandType"] --- p5
+  in6["#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;DINT"] --- p6
+
+  subgraph EquipmentModule
+    %% Invisible links and empty nodes keep inputs in the left column and outputs in the right.
+    %% Labels are padded with #nbsp; in a monospace font so that each column is aligned towards the box.
+    p1["Setup#nbsp;#nbsp;#nbsp;#nbsp;"] ~~~ q1["StateCurrent"]
+    p2["Interface"] ~~~ q2["#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;ModeID"]
+    p3["SetModeID"] ~~~ q3["#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;Info"]
+    p4["StateInfo"] ~~~ q4[" "]
+    p5["Command#nbsp;#nbsp;"] ~~~ q5[" "]
+    p6["SubState#nbsp;"] ~~~ q6[" "]
+  end
+
+  q1 --- out1["EMPackMLStateEnum"]
+  q2 --- out2["EMPackMLModeEnum#nbsp;"]
+  q3 --- out3["EMInfoType#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;"]
+
+  classDef plain fill:none,stroke:none,font-family:monospace
+  class p1,p2,p3,p4,p5,p6,q1,q2,q3,q4,q5,q6,in1,in2,in3,in4,in5,in6,out1,out2,out3 plain
 ```
 
 An equipment module must always have its own separate task. If the machine must support several instances of the same equipment module, it is implemented as an array of `EquipmentModule` function blocks, which are then called in a loop in the task. The template for indexed modules handles all instances of the module, so that the application programmer can program the process in exactly the same way as for a single-instance equipment module.
@@ -104,17 +116,28 @@ Control modules can be used at the lowest level, to encapsulate hardware-near lo
 **Figure 3:** ControlModule interface (detailed)
 
 ```mermaid
-classDiagram
-  class ControlModule {
-    -- Input --
-    +Setup : CMSetupType
-    +Interface : CMInterfaceType
-    +StateInfo : STRING[255]
-    +State : DINT
-    +SubState : DINT
-    -- Output --
-    +Info : CMInfoType
-  }
+%%{init: {"flowchart": {"nodeSpacing": 10, "padding": 4}}}%%
+flowchart LR
+  in1["#nbsp;#nbsp;#nbsp;#nbsp;CMSetupType"] --- p1
+  in2["CMInterfaceType"] --- p2
+  in3["#nbsp;#nbsp;#nbsp;#nbsp;STRING[255]"] --- p3
+  in4["#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;DINT"] --- p4
+  in5["#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;#nbsp;DINT"] --- p5
+
+  subgraph ControlModule
+    %% Invisible links and empty nodes keep inputs in the left column and outputs in the right.
+    %% Labels are padded with #nbsp; in a monospace font so that each column is aligned towards the box.
+    p1["Setup#nbsp;#nbsp;#nbsp;#nbsp;"] ~~~ q1["Info"]
+    p2["Interface"] ~~~ q2[" "]
+    p3["StateInfo"] ~~~ q3[" "]
+    p4["State#nbsp;#nbsp;#nbsp;#nbsp;"] ~~~ q4[" "]
+    p5["SubState#nbsp;"] ~~~ q5[" "]
+  end
+
+  q1 --- out1["CMInfoType"]
+
+  classDef plain fill:none,stroke:none,font-family:monospace
+  class p1,p2,p3,p4,p5,q1,q2,q3,q4,q5,in1,in2,in3,in4,in5,out1 plain
 ```
 
 If a control module is implemented as a function block, it should be done as a local function block in the task. Avoid implementing the control module in a user library. The reason is that a user library is not download-safe: any code change in the control module will require a reboot of the PLC, which is not desirable.
